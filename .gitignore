@@ -1,6 +1,0 @@
-node_modules/
-.sites-runtime/
-.env*
-*.zip
-*.xml
-*.log
