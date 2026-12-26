@@ -1,0 +1,4 @@
+export const endpoint='https://skbspfdlqljswpnfyyig.supabase.co'
+export const publishable='sb_publishable_3XSvVusuXLjXXe4jxE4ZXA_4plYSDWd'
+export const publicAnon='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNrYnNwZmRscWxqc3dwbmZ5eWlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMTMzNjUsImV4cCI6MjExMzg4OTM2NX0.R5D00Ys0alrqK45F8qwPnugiWK2Yc6hbnZoAQ3aQD8k'
+

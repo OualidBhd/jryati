@@ -59,11 +59,11 @@ export function Settings({data,save}:Props){
  <p>شنو الحصص اللي كتدير عادة؟</p><div className="checks">{types.map((name,i)=><label key={name}><input type="checkbox" name="routine" value={i} defaultChecked={data.routine.includes(i)}/>{name}</label>)}</div>
  <div className="actions"><button className="primary">حفظ الروتين</button></div></form>
  <hr/><h3>السجل ديالي</h3>
- <p>السجل كيتحفظ غير فهاد المتصفح. قبل ما تبدّل الجهاز ولا تمسح بيانات الموقع، حمّل نسخة. النسخة الاحتياطية فيها حتى معلومات الإصابات، خلّيها فبلاصة آمنة.</p>
+ <p>السجل كيتحفظ فحسابك. تقدر تدخل من جهاز آخر بنفس الإيميل وكلمة السر. النسخة الاحتياطية فيها حتى معلومات الإصابات، خلّيها فبلاصة آمنة.</p>
  <div className="row wrap"><button className="secondary" onClick={download}><Download size={18}/>حمّل نسخة JSON</button><button className="secondary" onClick={()=>upload.current?.click()}><Upload size={18}/>رجّع نسخة</button></div>
  <input hidden ref={upload} type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return
  try{if(file.size>8000000)throw Error();const obj=JSON.parse(await file.text());if(obj.jryati!==1)throw Error();set(schema.parse(obj.data));msg('')}
  catch{set(null);msg('ما قدرناش نقراو النسخة. اختار ملف JSON صحيح من جريتي.')}}}/>
  {err&&<p role="alert">{err}</p>}{backup&&<><p>هاد النسخة فيها {backup.runs.length} حصص. غادي تعوّض السجل كامل والأهداف والروتين. حمّل نسخة من السجل الحالي قبل التأكيد.</p><div className="actions"><button onClick={()=>set(null)}>إلغاء</button><button className="primary" onClick={()=>save(backup)}>تأكيد الاسترجاع</button></div></>}
- <p className="row"><ShieldCheck size={18}/> كل اللي كيستعمل هاد المتصفح يقدر يشوف السجل.</p></>
+ <p className="row"><ShieldCheck size={18}/> إلا كنتي فجهاز مشترك، سجّل الخروج ملي تسالي.</p></>
 }

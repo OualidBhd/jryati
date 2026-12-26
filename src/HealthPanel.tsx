@@ -5,15 +5,16 @@ import {clock,pace,dateText,types,type Run,type Data} from './model'
 import {readApple,readLink,recent,previewRuns,applyRuns,duplicate} from './health'
 import type {Save} from './Forms'
 
-const local='jryati-phone-v1',auto='jryati-auto-v1'
+
 function read(k:string){try{return localStorage.getItem(k)||''}catch{return ''}}
-function phone(){
+function phone(local:string){
  let code=read(local)
  if(!code)try{code=crypto.randomUUID();localStorage.setItem(local,code)}catch{return ''}
  return code
 }
 type Selection={runs:Run[],skipped:number,invalid:number,known?:Run,paired?:boolean}
-export default function HealthPanel({data,save,hash,analyze}:{data:Data,save:Save,hash:string,analyze:(r:Run)=>void}){
+export default function HealthPanel({owner,data,save,hash,analyze}:{owner:string,data:Data,save:Save,hash:string,analyze:(r:Run)=>void}){
+ const local='jryati-phone-v2-'+owner,auto='jryati-auto-v2-'+owner
  const [id,setId]=useState(''),[enabled,enable]=useState(false),[copied,copy]=useState(false),[problem,err]=useState('')
  const [sel,set]=useState<Selection>(),[chosen,tick]=useState<Set<string>>(new Set()),[progress,advance]=useState(-1),[kind,select]=useState(6)
  const [fileMode,tab]=useState(false),[approve,allow]=useState(false)
@@ -24,7 +25,7 @@ export default function HealthPanel({data,save,hash,analyze}:{data:Data,save:Sav
  catch{err('هاد المتصفح ما كيسمحش بحفظ إعدادات الاختصار. استعمل الاستيراد بالملف.')}
  }
  useEffect(()=>{
- const device=phone(),trusted=!!device&&read(auto)===device
+ const device=phone(local),trusted=!!device&&read(auto)===device
  setId(device);enable(trusted)
  if(hash&&processed.current!==hash){
  processed.current=hash
@@ -87,7 +88,7 @@ export default function HealthPanel({data,save,hash,analyze}:{data:Data,save:Sav
  <ol><li>فـ <bdi>Health / Santé</bdi> ضغط على صورة الحساب ديالك، واختار <bdi>Export All Health Data</bdi>.</li><li>حفظ الملف فـ <bdi>Files</bdi>، ومن هنا اختار ملف ZIP أو الملف XML اللي فيه.</li></ol>
  <input hidden ref={file} type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void open(f)}}/>
  {progress>=0?<div className="wait"><progress max={100} value={progress}/><span>كنقراو الملف · {progress}%</span><button className="link" onClick={()=>{abort.current?.abort();advance(-1)}}>إلغاء</button></div>:<button className="primary takefile" onClick={()=>file.current?.click()}><FileUp size={19}/>اختار ملف Apple Health</button>}
- <p className="privacy"><ShieldCheck size={18}/>غير ملخصات الجري اللي كتختار كتتحفظ فهاد المتصفح. الملف الأصلي، المسارات وباقي المعطيات الصحية كيبقاو فالجهاز.</p>
+ <p className="privacy"><ShieldCheck size={18}/>غير ملخصات الجري اللي كتختار كتتحفظ فحسابك. الملف الأصلي، المسارات وباقي المعطيات الصحية كيبقاو فالجهاز.</p>
  <a href="https://support.apple.com/guide/iphone/iph5ede58c3d/ios" target="_blank" rel="noreferrer">دليل Apple لتصدير المعطيات</a>
  </>:<>
  <div className="syncstatus"><RefreshCw size={17}/>{enabled?'الحفظ التلقائي مفعّل فهاد المتصفح':'الحفظ من بعد المراجعة'}{enabled&&<button className="link" onClick={()=>toggle(false)}>وقّف</button>}</div>

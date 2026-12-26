@@ -304,3 +304,25 @@ dialog p{font-size:.93rem;margin:14px 0}
 .calculator .small span{font-size:.83rem}
 .history .empty{padding:20px;min-height:140px}
 @media(max-width:720px){.welcome .heroInfo{max-width:63%}.welcome h2{font-size:1.32rem}.welcome p{font-size:.83rem;line-height:1.6}.welcome .start{font-size:.81rem;padding:7px 10px}.deviceNote{font-size:.8rem;margin:14px 0}.calculator{min-height:0}.values bdi{font-size:1.7rem}}
+
+.gate{min-height:100svh;display:grid;place-items:center;padding:32px 5%;background:radial-gradient(ellipse at 30% 25%,#e0ebff,transparent 58%),#f5f7fb}
+.entry{display:grid;grid-template-columns:1fr 1.08fr;width:min(100%,1000px);background:white;box-shadow:0 20px 70px #19396414;border-radius:26px;overflow:hidden}
+.entryForm{padding:clamp(28px,4vw,55px);min-width:0}
+.entryForm h1{margin-top:30px;font-size:1.9rem}
+.entryForm p,.switchMode{color:var(--muted);font-size:.95rem}
+.entryForm fieldset{display:grid;gap:17px;margin-top:27px}
+.entryForm label span{position:relative;display:flex;align-items:center}
+.entryForm label span svg{position:absolute;right:15px;color:#627692;pointer-events:none}
+.entryForm label span button{position:absolute;left:2px;height:44px;width:44px}
+.entryForm label span button svg{position:static}
+.entryForm input:not([type=checkbox]){background:white;border:1px solid #d4dfef;border-radius:12px;padding:12px 44px;font:400 1rem Inter,Ar,sans-serif;min-height:50px;width:100%;text-align:left}
+.entryForm label.accept{flex-direction:row;align-items:flex-start;font-weight:400;font-size:.86rem;gap:10px}
+.accept input{margin-top:3px;flex-shrink:0}
+.entryForm .primary{min-height:50px;font-size:1.03rem}.entryForm [role=alert]{color:#a12722;margin:0}
+.entryForm .signupNote{font-size:.84rem;padding:10px 12px;border-radius:10px;background:#eff5ff;color:#274980}
+.switchMode{text-align:center;margin-top:24px}.switchMode .link{margin-right:4px}
+.entryImage{background:linear-gradient(0deg,#031931f5,transparent 66%),url(./ridge.webp) 27% center/cover;display:flex;flex-direction:column;justify-content:end;color:white;padding:9%;gap:12px}
+.entryImage strong{font-size:clamp(1.6rem,2.4vw,2.1rem);line-height:1.5}.entryImage span{max-width:26ch;color:#e3edff}
+.accountRow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f4f7fc;padding:14px;border-radius:12px;margin:18px 0}
+.accountRow bdi{overflow-wrap:anywhere;font-size:.92rem}
+@media(max-width:760px){.entry{grid-template-columns:1fr;max-width:450px}.entryImage{display:none}.gate{padding:22px 4%;background:linear-gradient(180deg,#06163350,transparent 28%),url(./ridge.webp) center top/auto 42% no-repeat,#eef3fb}.entryForm{padding:28px 22px}.entryForm h1{font-size:1.65rem;margin-top:20px}.entryForm fieldset{gap:14px;margin-top:22px}}

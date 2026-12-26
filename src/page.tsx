@@ -4,7 +4,8 @@ import {LayoutDashboard,CalendarDays,Settings as Gear,ChartNoAxesCombined,Target
 import {schema,Data,Run,sortRuns,pace,fastest,isTest,types,clock,dateText,estimate,progress,today,daysBetween} from './model'
 import Chart from './Chart'
 import HealthPanel from './HealthPanel'
-import {RefreshCw} from 'lucide-react'
+import {journal,Notice,connectionError,type Session} from './account'
+import {RefreshCw,LogOut} from 'lucide-react'
 import {Modal,Settings,GoalForm,RunForm,Save} from './Forms'
 const pages=['الرئيسية','الحصص ديالي','التحليل','الأهداف']
 const icons=[LayoutDashboard,NotebookText,ChartNoAxesCombined,Target]
@@ -13,7 +14,7 @@ const days=['الأحد','الاثنين','الثلاثاء','الأربعاء',
 type Box='sync'|'settings'|'goal'|'new'|'edit'|null
 type Store={version:number,data:Data}
 function dateNow(d:string){return days[new Date(d).getUTCDay()]+'، '+dateText(d)}
-export default function App(){
+export default function App({account,logout}:{account:Session,logout:()=>void}){
  const [store,set]=useState<Store>(),[page,show]=useState(0),[box,modal]=useState<Box>(null),[focused,focus]=useState<Run>(),[chosen,choose]=useState(''),[msg,notify]=useState(''),[error,fail]=useState(''),[busy,lock]=useState(false)
  const [receive,incoming]=useState('')
  useEffect(()=>{
@@ -28,16 +29,11 @@ export default function App(){
   return ()=>window.removeEventListener('hashchange',check)
  },[])
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null)
- const key='jryati-local-journal-v1'
  useEffect(()=>{
- try{
- const raw=localStorage.getItem(key)
- if(raw){
- const value=JSON.parse(raw)
- set({version:value.version,data:schema.parse(value.data)})
- }else set({version:0,data:{days:3,goals:[1500,1200],routine:[4,2],runs:[]}})
- }catch{fail('ما قدرناش نقراو السجل. تأكد أن التخزين مسموح فهاد المتصفح.')}
- },[])
+  let active=true
+  journal(account).then(value=>{if(active)set(value)}).catch(e=>{if(active)fail(e instanceof Notice?e.message:connectionError)})
+  return ()=>{active=false}
+ },[account])
  function go(i:number,id=''){show(i);choose(id);window.scrollTo(0,0)}
  function popup(s:Box,r?:Run){if(!busy){incoming('');modal(s);focus(r);fail('')}}
  const edit=(r:Run)=>popup('edit',r)
@@ -46,17 +42,15 @@ export default function App(){
  if(busy||!store)return
  lock(true);fail('')
  try{
- const last=localStorage.getItem(key)
- if((last?JSON.parse(last).version:0)!==store.version){fail('السجل تبدّل فصفحة أخرى. عاود حمّل الصفحة.');return}
- if(!schema.safeParse(next).success){fail('تأكد من المعطيات اللي دخلتي.');return}
- const updated={version:store.version+1,data:next}
- localStorage.setItem(key,JSON.stringify(updated))
+ const checked=schema.safeParse(next)
+ if(!checked.success){fail('تأكد من المعطيات اللي دخلتي.');return}
+ const updated=await journal(account,{version:store.version,data:checked.data})
  set(updated)
  if((box==='new'||box==='sync')&&r)analyze(r)
  modal(null);focus(undefined);notify('تحفّظات التغييرات')
  if(timer.current)clearTimeout(timer.current)
  timer.current=setTimeout(()=>notify(''),2700)
- }catch{fail('ما تحفّظش السجل. راجع المساحة والتخزين فالمتصفح.')}finally{lock(false)}
+ }catch(e){fail(e instanceof Notice?e.message:connectionError)}finally{lock(false)}
  }
  if(!store)return <div className="loader"><img src="./favicon.svg" width="54" alt="جريتي"/>{error?<><p>{error}</p><button className="primary" onClick={()=>location.reload()}>عاود جرّب</button></>:<span>كنوجدو السجل ديالك...</span>}</div>
  const {data}=store,runs=sortRuns(data.runs),tests=runs.filter(isTest),best=fastest(tests),now=today()
@@ -67,7 +61,7 @@ export default function App(){
  <header><div className="wrapmain bar">
  <button className="brand" onClick={()=>go(0)}><img src="./favicon.svg" alt="" width="42"/>جريتي</button>
  <nav>{pages.map((n,i)=>{const Icon=icons[i];return <button key={i} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={19}/>{n}</button>})}</nav>
- <div className="tools"><button aria-label="الإعدادات والسجل" className="iconbtn" onClick={()=>popup('settings')}><Gear size={22}/></button><span className="divider"/><button className="avatar" aria-label="الملف ديالي" onClick={()=>popup('settings')}><Footprints size={21}/></button></div></div></header>
+ <div className="tools"><button aria-label="الإعدادات والسجل" className="iconbtn" onClick={()=>popup('settings')}><Gear size={22}/></button><span className="divider"/><button className="avatar" aria-label="تسجيل الخروج" disabled={busy} title="تسجيل الخروج" onClick={logout}><LogOut size={20}/></button></div></div></header>
  <main className="wrapmain">
  <div className="between title"><div><h1>{headers[page]}{!page&&<span className="wave">👋</span>}</h1><div className="muted">{page===0?dateNow(now):page===1?runs.length+' حصص مسجّلة':page===2?'قارن جوج حصص وشوف شنو تبدّل فالأداء ديالك':'من أول كرونو مسجّل حتى للهدف ديالك'}</div></div>
  <div className="titleActions">{page!==3&&<button className="secondary syncButton" onClick={()=>popup('sync')}><RefreshCw size={17}/>مزامنة</button>}
@@ -81,14 +75,14 @@ export default function App(){
  <div className={'time '+(best&&best.sec>=3600?'long':'')} dir="ltr">{best?clock(best.sec):'—'}</div>
  {best?<div className="row facts"><span><Timer size={19}/><bdi>{clock(pace(best))}</bdi> د/كلم</span><i/><span><CalendarDays size={18}/>{dateText(best.date)}</span></div>:<span>سجّل تيست أو سباق 5 كلم</span>}
  </div></section>}
- <div className="deviceNote"><Info size={16}/>السجل كيبقى غير فهاد المتصفح. <button className="link" onClick={()=>popup('settings')}>النسخة الاحتياطية</button></div>
+ <div className="deviceNote"><Info size={16}/>السجل كيتحفظ فحسابك. <button className="link" onClick={()=>popup('settings')}>النسخة الاحتياطية</button></div>
  <div className="dashboard">{chart}{goals}<History runs={runs} edit={edit} analyze={analyze} more={()=>go(1)}/>{routine}</div></>}
  {page===1&&<History runs={runs} edit={edit} analyze={analyze}/>}
  {page===2&&<Analysis key={chosen} runs={runs} initial={chosen} edit={edit} goals={data.goals}/>}
  {page===3&&<div className="dashboard goalsview">{goals}<div className="stack">{routine}<section className="card"><h2><Info/>كيفاش تحسبات النسبة؟</h2><p>{tests.length?<>حسبنا شحال ربحتي من أول تيست أو سباق مسجّل (<bdi>{clock(tests[0].sec)}</bdi>) حتى لأحسن كرونو (<bdi>{clock(best!.sec)}</bdi>) وقسمناه على الوقت اللي خاصك تربح باش توصل لكل هدف.</>:'سجّل تيست أو سباق 5 كلم باش تشوف التقدّم.'} النسبة كتبيّن شحال قطعت من فرق الوقت، وما كتتوقّعش إمتى غتوصل للهدف.</p></section></div></div>}
  </main>
  {box&&<Modal close={()=>popup(null)} title={box==='sync'?'مزامنة Apple Health':box==='settings'?'الروتين والإعدادات':box==='goal'?'أهداف 5 كلم':box==='new'?'زيد حصة جديدة':'عدّل الحصة'}>
- <fieldset disabled={busy}>{box==='sync'?<HealthPanel hash={receive} data={data} save={save} analyze={r=>{popup(null);analyze(r)}}/>:box==='settings'?<Settings data={data} save={save}/>:box==='goal'?<GoalForm data={data} save={save}/>:<RunForm data={data} save={save} edit={focused}/>}</fieldset>
+ <fieldset disabled={busy}>{box==='sync'?<HealthPanel owner={account.id} hash={receive} data={data} save={save} analyze={r=>{popup(null);analyze(r)}}/>:box==='settings'?<><div className="accountRow"><bdi>{account.email}</bdi><button className="link" onClick={logout}><LogOut size={18}/>تسجيل الخروج</button></div><Settings data={data} save={save}/></>:box==='goal'?<GoalForm data={data} save={save}/>:<RunForm data={data} save={save} edit={focused}/>}</fieldset>
  {busy&&<p role="status">كنحفظو التغييرات...</p>}{error&&<p role="alert">{error} <button className="link" onClick={()=>location.reload()}>عاود حمّل</button></p>}</Modal>}
  {msg&&<div className="toast" role="status"><Check size={18}/>{msg}</div>}
  </>
