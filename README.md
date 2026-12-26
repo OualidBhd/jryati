@@ -10,7 +10,7 @@ Use Node.js 22 or later. Run `npm ci`, `npm run build`, then `npm start` and ope
 
 ## GitHub Pages
 
-In Settings → Pages, select GitHub Actions as the source. Pushes to main run the type check and production build and publish only the generated dist directory. To publish again, run Publish Jryati from Actions on main.
+Pages serves the root of gh-pages. Pushes to main run the type check and production build. The Publish Jryati workflow syncs the generated site to gh-pages and requests a Pages build. Edit main only. To publish again, run Publish Jryati from Actions on main.
 
 ## Data
 
